@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울방학 인강 플래너</title>
+<meta name="description" content="고2 겨울방학 8주 동안 일곱 과목 인터넷 강의와 워크북을 단위별로 체크하는 미니 스터디 플래너입니다. 이번 주와 다음 주 목표 범위, 밀린 강의, 주차별 진도 막대와 과목별 강의실 링크를 한 화면에서 봅니다. 수강 기록 체크리스트, 학습 진도표, 스터디 플래너라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5d6168,#9a9ea6);--line:light-dark(#cfd1d5,#2e3136);--acc:#ff4f00;--ok:light-dark(#111214,#ececee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px 0 18px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+.top h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.02em}
+.top p{margin:8px 0 0;color:var(--mute)}
+.read{text-align:end}
+.read b{display:block;font:600 clamp(44px,8vw,72px)/1 Geist,sans-serif;letter-spacing:-.03em}
+.read span{color:var(--mute);font-size:14px}
+@media(max-width:640px){.top .wrap{grid-template-columns:1fr}.read{text-align:start}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>겨울방학 인강 플래너</h1>
+   <p id="sub">2027. 1. 4 – 2. 28 · 8주 · 7과목 · 강의와 워크북</p>
+  </div>
+  <div class="read"><b id="pct">0%</b><span id="cnt">0 / 0강 완료</span></div>
+ </div>
+</header>
+
+<style>
+.scale{padding:6px 0 26px;border-bottom:1px solid var(--line)}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;position:relative}
+.wk{background:none;border:0;padding:0;text-align:start}
+.wk .bar{height:44px;background:var(--card);border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden}
+.wk .fill{position:absolute;inset:auto 0 0 0;background:var(--ink);opacity:.85}
+.wk .lab{display:flex;justify-content:space-between;gap:4px;font-size:13px;margin-top:6px;color:var(--mute)}
+.wk .lab b{color:var(--ink);font-weight:600}
+.wk.on .bar{border:2px solid var(--acc)}
+.wk.cur .lab b::after{content:" · 지금";color:var(--acc)}
+.wk .late{position:absolute;top:4px;right:6px;font-size:12px;color:var(--acc);font-weight:600}
+@media(max-width:560px){.wk .lab span{display:none}.wk .bar{height:34px}}
+.status{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:15px}
+.status em{font-style:normal;color:var(--acc);font-weight:600}
+</style>
+<section class="scale">
+ <div class="wrap">
+  <div class="weeks" id="weeks"></div>
+  <div class="status" id="status"></div>
+ </div>
+</section>
+
+<style>
+.plan{padding:28px 0}
+.plan .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:16px}
+.plan h2{font-size:clamp(24px,3.6vw,32px)}
+.plan .meta{color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 16px 10px;border-top:4px solid var(--c)}
+.card h3{font-size:19px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3 small{font:500 14px Geist,sans-serif;color:var(--mute)}
+.range{font-size:14px;color:var(--mute);margin:6px 0 8px}
+.go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px}
+.go:hover{border-color:var(--ink)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 6px}
+.prog i{display:block;height:100%;background:var(--c)}
+ul.ls{list-style:none;margin:6px 0 0;padding:0}
+ul.ls li{border-top:1px solid var(--line)}
+ul.ls label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 2px;cursor:pointer;min-height:44px}
+ul.ls input{width:20px;height:20px;accent-color:var(--c);margin:0}
+ul.ls .t{font-size:15px;line-height:1.35}
+ul.ls .m{font-size:13px;color:var(--mute);white-space:nowrap}
+ul.ls li.d .t{color:var(--mute);text-decoration:line-through}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--c);border:1px solid var(--c);border-radius:4px;padding:0 5px;margin-inline-end:6px;line-height:18px;text-decoration:none}
+ul.ls li.wb{background:light-dark(#efeff1,#191b1e)}
+ul.ls li.late .t::before{content:"밀림 ";color:var(--acc);font-weight:600;font-size:13px}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+.more{background:none;border:0;color:var(--mute);font-size:14px;padding:8px 0;min-height:40px}
+</style>
+<section class="plan" id="thisWeek">
+ <div class="wrap">
+  <div class="head"><h2 id="twTitle">이번 주 목표</h2><span class="meta" id="twMeta"></span></div>
+  <div class="grid" id="twGrid"></div>
+ </div>
+</section>
+
+<style>
+.next{padding:8px 0 28px}
+.nx{display:grid;gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.nx div{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:12px;padding:12px 16px;border-top:1px solid var(--line);align-items:baseline}
+.nx div:first-child{border-top:0}
+.nx b{font-weight:600;color:var(--c)}
+.nx span{font-size:15px}
+.nx small{color:var(--mute);font-size:14px;text-align:end}
+@media(max-width:600px){.nx div{grid-template-columns:minmax(0,1fr) auto}.nx span{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="next">
+ <div class="wrap">
+  <div class="plan head" style="padding:0;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px"><h2 id="nwTitle" style="font-size:clamp(22px,3vw,28px)">다음 주 범위</h2><span class="meta" id="nwMeta" style="color:var(--mute);font-size:15px"></span></div>
+  <div class="nx" id="nwList"></div>
+ </div>
+</section>
+
+<style>
+.all{padding:28px 0 40px;border-top:1px solid var(--line);background:var(--card)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:14px 0 18px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.subj{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:28px}
+.side h3{font-size:28px;color:var(--c)}
+.side p{margin:6px 0 14px;color:var(--mute);font-size:15px}
+.side .big{font:600 40px/1 Geist,sans-serif;margin-top:18px}
+.wkblk h4{margin:18px 0 4px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;color:var(--mute)}
+.wkblk h4.cur{color:var(--acc)}
+@media(max-width:760px){.subj{grid-template-columns:1fr;gap:10px}}
+.foot{padding:18px 0 40px;color:var(--mute);font-size:14px}
+</style>
+<section class="all">
+ <div class="wrap">
+  <h2 style="font-size:clamp(22px,3vw,28px)">과목별 전체 강의</h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="subj" id="subj"></div>
+ </div>
+</section>
+<footer class="foot"><div class="wrap" id="sync">기록 불러오는 중…</div></footer>
+
+<script>
+{
+fetch('courses.json',{cache:'no-cache'}).then(r=>r.json()).then(init).catch(()=>{document.getElementById('sync').textContent='강의 목록(courses.json)을 불러오지 못했어요. index.html과 같은 폴더에 함께 올려야 해요.'});
+function init(J){
+const C=J.courses.map(c=>({id:c.id,n:c.name,t:c.teacher,k:c.course,p:c.site,c:/^#[0-9a-f]{3,8}$/i.test(c.color)?c.color:'#555',u:/^https:\/\//.test(c.url)?c.url:'#',note:c.note,w:c.weeks,wb:c.workbook,L:c.lectures.map(([t,m])=>t+'|'+(+m||0)).join('\n')}));
+const START=new Date(2027,0,4),DAY=864e5,NW=8;
+const WNOTE={5:'2/6부터 설 연휴 · 공부일 5일',6:'2/8~2/9 연휴 · 공부일 5일',8:'2/28~3/1 총정리 · 3/2 개학'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const wStart=n=>new Date(START.getTime()+(n-1)*7*DAY);
+const wRange=n=>`${md(wStart(n))}~${md(new Date(wStart(n).getTime()+6*DAY))}`;
+const hm=m=>m>=60?`${Math.floor(m/60)}시간 ${m%60?m%60+'분':''}`.trim():`${m}분`;
+
+// expand lectures
+const ALL=[];
+for(const c of C){
+ c.items=[];let i=0;
+ const rows=c.L.split('\n');
+ for(const [wk,n] of c.w)for(let k=0;k<n;k++){const r=rows[i++];const p=r.lastIndexOf('|');const it={id:`${c.id}-${String(i).padStart(2,'0')}`,t:r.slice(0,p),m:+r.slice(p+1),wk,c};c.items.push(it);ALL.push(it)}
+ (c.wb||[]).forEach(([t,wk],j)=>{const it={id:`${c.id}-w${String(j+1).padStart(2,'0')}`,t,m:0,wk,c,w:1};c.items.push(it);ALL.push(it)});
+ c.items.sort((a,b)=>a.wk-b.wk||(a.w||0)-(b.w||0));
+}
+const LEC=x=>!x.w,WB=x=>x.w;
+
+// today
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const rawW=Math.floor((today-START)/DAY/7)+1;
+const CUR=rawW<1?0:rawW>NW?NW+1:rawW;
+let view=Math.min(Math.max(CUR,1),NW);
+let tab=C[0].id;
+
+// state
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('wp-done')||'[]'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('wp-done',JSON.stringify([...done]))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const itemLi=(it,late)=>`<li class="${done.has(it.id)?'d':''}${late&&!done.has(it.id)?' late':''}${it.w?' wb':''}"><label><input type="checkbox" data-id="${it.id}" ${done.has(it.id)?'checked':''}><span class="t">${it.w?'<span class="tag">워크북</span>':''}${esc(it.t)}</span><span class="m">${it.m?it.m+'분':''}</span></label></li>`;
+
+function render(){
+ const cnt=f=>[f.filter(x=>done.has(x.id)).length,f.length];
+ const L=ALL.filter(LEC),W=ALL.filter(WB);
+ const [ld,lt]=cnt(L),[wd,wt]=cnt(W);
+ $('pct').textContent=Math.round(ld/lt*100)+'%';
+ $('cnt').textContent=`강의 ${ld}/${lt} · 워크북 ${wd}/${wt}`;
+ // weeks scale
+ $('weeks').innerHTML=Array.from({length:NW},(_,k)=>{const n=k+1,its=ALL.filter(x=>x.wk===n),[d,t]=cnt(its),late=n<CUR?t-d:0;
+  return `<button class="wk${n===view?' on':''}${n===CUR?' cur':''}" data-w="${n}" aria-label="${n}주차 보기"><div class="bar"><div class="fill" style="height:${t?d/t*100:0}%"></div>${late?`<span class="late">-${late}</span>`:''}</div><div class="lab"><b>${n}주</b><span>${d}/${t}</span></div></button>`}).join('');
+ // status
+ const behind=ALL.filter(x=>x.wk<CUR&&!done.has(x.id));
+ let st;
+ if(CUR===0){const dd=Math.round((START-today)/DAY);st=`<span>1주차 시작까지 <em>${dd}일</em></span><span>시작일 1월 4일(월)</span><span>막대 숫자는 강의와 워크북을 합친 개수예요</span>`}
+ else if(CUR>NW)st=`<span>계획 기간 종료</span><span>남은 강의 <em>${lt-ld}강</em> · 워크북 <em>${wt-wd}개</em></span>`;
+ else{const its=ALL.filter(x=>x.wk===CUR),[a1,b1]=cnt(its.filter(LEC)),[a2,b2]=cnt(its.filter(WB));st=`<span>지금 ${CUR}주차 (${wRange(CUR)})</span><span>이번 주 강의 ${a1}/${b1} · 워크북 ${a2}/${b2}</span>${behind.length?`<span>밀린 것 <em>${behind.length}개</em></span>`:'<span>밀린 것 없음</span>'}`}
+ $('status').innerHTML=st;
+ // this week
+ const vIts=ALL.filter(x=>x.wk===view),[vl,vlt]=cnt(vIts.filter(LEC)),[vw,vwt]=cnt(vIts.filter(WB)),vMin=vIts.filter(x=>!done.has(x.id)).reduce((a,x)=>a+x.m,0);
+ $('twTitle').textContent=view===CUR?'이번 주 목표':CUR===0&&view===1?'1주차 목표 (시작 전)':`${view}주차 목표`;
+ $('twMeta').textContent=`${view}주차 · ${wRange(view)} · 강의 ${vl}/${vlt} · 워크북 ${vw}/${vwt} · 남은 강의 약 ${hm(vMin)}${WNOTE[view]?' · '+WNOTE[view]:''}`;
+ const lateHere=view===CUR?behind:[];
+ $('twGrid').innerHTML=C.filter(c=>c.items.some(x=>x.wk===view)||lateHere.some(x=>x.c===c)).map(c=>{
+  const its=c.items.filter(x=>x.wk===view),lec=its.filter(LEC),wb=its.filter(WB),[d,t]=cnt(lec),[e,u]=cnt(wb),lt2=lateHere.filter(x=>x.c===c);
+  const rng=lec.length?`${lec[0].t} → ${lec[lec.length-1].t}`:'이번 주 새 강의 없음';
+  return `<article class="card" style="--c:${c.c}"><h3>${esc(c.n)}<small>${t?`${d}/${t}강`:''}${u?` · 워크북 ${e}/${u}`:''}</small></h3><div class="range">${esc(rng)}</div><div class="prog"><i style="width:${t+u?(d+e)/(t+u)*100:0}%"></i></div><a class="go" href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.t)} · ${esc(c.p)} 강의실 ↗</a><ul class="ls">${lt2.map(x=>itemLi(x,true)).join('')}${its.map(x=>itemLi(x)).join('')}</ul>${c.note?`<p class="empty">${esc(c.note)}</p>`:''}</article>`}).join('');
+ // next week
+ const nv=view+1;
+ if(nv<=NW){
+  const nIts=ALL.filter(x=>x.wk===nv),nl=nIts.filter(LEC);
+  $('nwTitle').textContent=view===CUR?'다음 주 범위':`${nv}주차 범위`;
+  $('nwMeta').textContent=`${wRange(nv)} · 강의 ${nl.length}강 · 약 ${hm(nl.reduce((a,x)=>a+x.m,0))} · 워크북 ${nIts.length-nl.length}개${WNOTE[nv]?' · '+WNOTE[nv]:''}`;
+  $('nwList').innerHTML=C.filter(c=>c.items.some(x=>x.wk===nv)).map(c=>{const its=c.items.filter(x=>x.wk===nv),l=its.filter(LEC),w=its.filter(WB);
+   const parts=[l.length?`${esc(l[0].t)} → ${esc(l[l.length-1].t)}`:'',w.length?`워크북 ${esc(w.map(x=>x.t).join(', '))}`:''].filter(Boolean).join('<br>');
+   return `<div style="--c:${c.c}"><b>${esc(c.n)}</b><span>${parts}</span><small>${l.length?l.length+'강':''}${w.length?(l.length?' + ':'')+'워크북 '+w.length:''}</small></div>`}).join('');
+ }else{$('nwTitle').textContent='다음 주';$('nwMeta').textContent='';$('nwList').innerHTML='<div><span>2/28~3/1은 총정리: 시발점 워크북 오답과 사회 4과목 요약 복습. 3/2 개학.</span></div>'}
+ // tabs
+ $('tabs').innerHTML=C.map(c=>`<button role="tab" aria-selected="${c.id===tab}" data-t="${c.id}">${esc(c.n)}</button>`).join('');
+ const c=C.find(x=>x.id===tab),cl=c.items.filter(LEC),cw=c.items.filter(WB),[cd,ct]=cnt(cl),[ce,cu]=cnt(cw),ws=[...new Set(c.items.map(x=>x.wk))];
+ $('subj').innerHTML=`<div class="side" style="--c:${c.c}"><h3>${esc(c.n)}</h3><p>${esc(c.t)} · ${esc(c.k)}<br>${esc(c.p)} · 총 ${ct}강${cu?` · 워크북 ${cu}개`:''} · ${ws[0]}~${ws[ws.length-1]}주차</p><a class="go" href="${esc(c.u)}" target="_blank" rel="noopener">강의실 열기 ↗</a><div class="big">${Math.round(cd/ct*100)}%</div><div class="prog"><i style="width:${cd/ct*100}%"></i></div><p>강의 ${cd}/${ct}강 완료${cu?`<br>워크북 ${ce}/${cu}개 완료`:''}${c.note?'<br>'+esc(c.note):''}</p></div><div style="--c:${c.c}">${ws.map(w=>{const its=c.items.filter(x=>x.wk===w),[d,t]=cnt(its);return `<div class="wkblk"><h4 class="${w===CUR?'cur':''}"><span>${w}주차 · ${wRange(w)}${w===CUR?' · 이번 주':''}</span><span>${d}/${t}</span></h4><ul class="ls">${its.map(x=>itemLi(x,w<CUR)).join('')}</ul></div>`}).join('')}</div>`;
+}
+
+document.addEventListener('change',e=>{
+ const id=e.target.dataset?.id;if(!id)return;
+ const on=e.target.checked;on?done.add(id):done.delete(id);keep();
+ // update all checkboxes with same id without full rebuild
+ document.querySelectorAll(`input[data-id="${id}"]`).forEach(b=>{b.checked=on;b.closest('li').classList.toggle('d',on)});
+ clearTimeout(window.__rt);window.__rt=setTimeout(render,600);
+});
+document.addEventListener('click',e=>{
+ const w=e.target.closest('[data-w]');if(w){view=+w.dataset.w;render();$('thisWeek').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;render()}
+});
+
+render();
+
+$('sync').innerHTML=`체크 기록은 이 브라우저에 저장돼요. 다른 기기에서는 따로 기록되니, 진도 요약을 복사해서 선생님께 보내주세요. <button id="copy" class="go" style="margin-inline-start:6px;background:none">진도 요약 복사</button><br>강의 목록 업데이트: ${esc(J.updated||'')}`;
+document.addEventListener('click',async e=>{
+ if(e.target.id!=='copy')return;
+ const lines=[`[겨울방학 인강 진도] ${md(today)} 기준`];
+ for(const c of C){const l=c.items.filter(x=>!x.w),w=c.items.filter(x=>x.w);lines.push(`${c.n}: 강의 ${l.filter(x=>done.has(x.id)).length}/${l.length}${w.length?` · 워크북 ${w.filter(x=>done.has(x.id)).length}/${w.length}`:''}`)}
+ const bh=ALL.filter(x=>x.wk<CUR&&!done.has(x.id));if(bh.length)lines.push(`밀린 것 ${bh.length}개: `+bh.slice(0,8).map(x=>`${x.c.n} ${x.t}`).join(', ')+(bh.length>8?' 외':''));
+ try{await navigator.clipboard.writeText(lines.join('\n'));e.target.textContent='복사했어요'}catch(err){e.target.textContent='복사가 안 돼요';}
+ setTimeout(()=>e.target.textContent='진도 요약 복사',2000);
+});
+}
+}
+</script>
+</body>
+</html>
